@@ -460,17 +460,47 @@
 
         try {
             if (editUserId) {
-                // MODO EDICIÓN: Actualiza directamente los datos del perfil en Cloud Firestore
+                // Obtenemos los datos anteriores del usuario antes de actualizarlos
+                const usuarioAnterior = usuariosGlobales.find(u => u.id === editUserId);
+                const nombreAnterior = usuarioAnterior ? (usuarioAnterior.nombreCompleto || "").trim() : "";
+                const emailLimpio = email.trim().toLowerCase();
+
+                // 1. Actualiza directamente los datos del perfil en Cloud Firestore
                 await db.collection("usuarios_encargados").doc(editUserId).update({
                     rol: rol,
-                    nombreCompleto: nombre,
+                    nombreCompleto: nombre.trim(),
                     telefono: telefono,
                     departamento: depto,
                     area: area,
                     privilegios: privilegios
                 });
-                alert("¡Operación realizada correctamente! El encargado ha sido modificado.");
+
+                // 2. ACTUALIZACIÓN EN CASCADA: Sincroniza sus equipos asignados
+                const [equiposPorCorreo, equiposPorNombre] = await Promise.all([
+                    db.collection("equipos").where("encargadoEmail", "==", emailLimpio).get(),
+                    nombreAnterior ? db.collection("equipos").where("encargado", "==", nombreAnterior).get() : Promise.resolve({ docs: [] })
+                ]);
+
+                const batch = db.batch();
+                const idsActualizados = new Set();
+
+                [...equiposPorCorreo.docs, ...equiposPorNombre.docs].forEach((docEq) => {
+                    if (!idsActualizados.has(docEq.id)) {
+                        idsActualizados.add(docEq.id);
+                        batch.update(docEq.ref, {
+                            encargado: nombre.trim(),
+                            encargadoEmail: emailLimpio
+                        });
+                    }
+                });
+
+                if (idsActualizados.size > 0) {
+                    await batch.commit();
+                }
+
+                alert("¡Operación realizada correctamente! El encargado y sus equipos asignados han sido actualizados.");
             } else {
+
                 // MODO ALTA NUEVA: Valida contraseñas antes de dar de alta el nodo Auth de Firebase
                 if (!pass || !passConf) {
                     alert("Por favor asigne una contraseña de acceso a la nueva cuenta.");

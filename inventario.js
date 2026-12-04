@@ -51,7 +51,10 @@ window.registrarEquipo = async () => {
     const condicion = document.getElementById("equipoCondicion").value;
     const area = document.getElementById("equipoArea").value;
     const departamento = document.getElementById("equipoDepartamento").value;
-    const encargado = document.getElementById("equipoEncargado").value;
+    const selectEncargado = document.getElementById("equipoEncargado");
+    const encargado = selectEncargado.value;
+    const opcionEncargado = selectEncargado.options[selectEncargado.selectedIndex];
+    const encargadoEmail = opcionEncargado ? (opcionEncargado.getAttribute("data-email") || "") : "";
 
     // Validación estricta de campos obligatorios marcados en la interfaz
     if (!tipo || !marca || !modelo || !serie || !area || !departamento || !encargado) {
@@ -61,8 +64,9 @@ window.registrarEquipo = async () => {
 
     try {
         const datosEquipo = {
-            tipo, marca, modelo, serie, comentarios, condicion, area, departamento, encargado
+            tipo, marca, modelo, serie, comentarios, condicion, area, departamento, encargado, encargadoEmail
         };
+
 
         if (editEquipoId) {
             // MODO EDICIÓN: Actualiza el documento en base a su ID único
@@ -346,14 +350,17 @@ function cargarEncargadosPorDepartamento(deptoSeleccionado) {
               }
 
               snapshot.forEach((doc) => {
-                  const nombre = doc.data().nombreCompleto;
-                  if (nombre) {
-                      const option = document.createElement("option");
-                      option.value = nombre;
-                      option.textContent = nombre;
-                      selectEncargado.appendChild(option);
-                  }
-              });
+                const datosUser = doc.data();
+                const nombre = datosUser.nombreCompleto;
+                if (nombre) {
+                    const option = document.createElement("option");
+                    option.value = nombre;
+                    option.textContent = nombre;
+                    option.setAttribute("data-email", (datosUser.usuarioEmail || "").trim().toLowerCase());
+                    selectEncargado.appendChild(option);
+                }
+            });
+
               resolve();
           }).catch(err => {
               console.error("Error al cargar encargados:", err);

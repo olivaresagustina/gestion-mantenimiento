@@ -377,11 +377,12 @@ function cargarEquiposDelUsuarioLogueado(emailUsuario) {
     if (!selectEquipo) return;
 
     selectEquipo.innerHTML = '<option value="">Cargando tus equipos asignados...</option>';
+    const correoLimpio = (emailUsuario || "").trim().toLowerCase();
 
     db.collection("usuarios_encargados")
-      .where("usuarioEmail", "==", emailUsuario)
+      .where("usuarioEmail", "==", correoLimpio)
       .get()
-      .then((usuarioSnapshot) => {
+      .then(async (usuarioSnapshot) => {
           if (usuarioSnapshot.empty) {
               selectEquipo.innerHTML = '<option value="">Tu correo no está asignado a un Encargado</option>';
               return;
@@ -389,45 +390,43 @@ function cargarEquiposDelUsuarioLogueado(emailUsuario) {
 
           let nombreEmpleado = "";
           usuarioSnapshot.forEach((doc) => {
-              nombreEmpleado = doc.data().nombreCompleto;
+              nombreEmpleado = (doc.data().nombreCompleto || "").trim();
           });
 
-          if (!nombreEmpleado) return;
+          // Consultamos tanto por correo (nuevo estándar) como por nombre (registros anteriores)
+          const [porCorreoSnap, porNombreSnap] = await Promise.all([
+              db.collection("equipos").where("encargadoEmail", "==", correoLimpio).get(),
+              nombreEmpleado ? db.collection("equipos").where("encargado", "==", nombreEmpleado).get() : Promise.resolve({ docs: [] })
+          ]);
 
-          db.collection("equipos")
-            .where("encargado", "==", nombreEmpleado.trim())
-            .get()
-            .then((equiposSnapshot) => {
-                selectEquipo.innerHTML = '<option value="">-- Seleccione un Equipo de su Almacén --</option>';
-                
-                if (equiposSnapshot.empty) {
-                    selectEquipo.innerHTML = '<option value="">No tienes equipos asignados a tu nombre</option>';
-                    return;
-                }
+          // Unimos resultados sin duplicados usando el ID del documento
+          const mapaEquipos = new Map();
+          porCorreoSnap.docs.forEach(d => mapaEquipos.set(d.id, d.data()));
+          porNombreSnap.docs.forEach(d => mapaEquipos.set(d.id, d.data()));
 
-                equiposSnapshot.forEach((doc) => {
-                    const datos = doc.data();
-                    const descripcion = `${datos.tipo || 'Equipo'} - ${datos.marca || ''} ${datos.modelo || ''} (S/N: ${datos.serie || 'S/S'})`;
-                    
-                    const option = document.createElement("option");
-                    option.value = datos.tipo;
-                    option.textContent = descripcion;
-                    
-                    option.setAttribute('data-marca', datos.marca || '');
-                    option.setAttribute('data-modelo', datos.modelo || '');
-                    option.setAttribute('data-serie', datos.serie || '');
+          selectEquipo.innerHTML = '<option value="">-- Seleccione un Equipo de su Almacén --</option>';
 
-                    selectEquipo.appendChild(option);
-                });
-            }).catch((err) => {
-                console.error("Error al obtener equipos del encargado:", err);
-                selectEquipo.innerHTML = '<option value="">Error al cargar tus equipos</option>';
-            });
+          if (mapaEquipos.size === 0) {
+              selectEquipo.innerHTML = '<option value="">No tienes equipos asignados a tu nombre</option>';
+              return;
+          }
+
+          mapaEquipos.forEach((datos) => {
+              const descripcion = `${datos.tipo || 'Equipo'} - ${datos.marca || ''} ${datos.modelo || ''} (S/N: ${datos.serie || 'S/S'})`;
+              const option = document.createElement("option");
+              option.value = datos.tipo;
+              option.textContent = descripcion;
+              option.setAttribute('data-marca', datos.marca || '');
+              option.setAttribute('data-modelo', datos.modelo || '');
+              option.setAttribute('data-serie', datos.serie || '');
+              selectEquipo.appendChild(option);
+          });
       }).catch((err) => {
           console.error("Error al cargar selector de equipos:", err);
           selectEquipo.innerHTML = '<option value="">Error de sincronización</option>';
       });
 }
+    
 
 document.getElementById("ticketTipo").addEventListener("change", (e) => {
     const option = e.target.options[e.target.selectedIndex];
