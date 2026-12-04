@@ -393,16 +393,29 @@ function cargarEquiposDelUsuarioLogueado(emailUsuario) {
               nombreEmpleado = (doc.data().nombreCompleto || "").trim();
           });
 
-          // Consultamos tanto por correo (nuevo estándar) como por nombre (registros anteriores)
-          const [porCorreoSnap, porNombreSnap] = await Promise.all([
-              db.collection("equipos").where("encargadoEmail", "==", correoLimpio).get(),
-              nombreEmpleado ? db.collection("equipos").where("encargado", "==", nombreEmpleado).get() : Promise.resolve({ docs: [] })
-          ]);
-
-          // Unimos resultados sin duplicados usando el ID del documento
           const mapaEquipos = new Map();
-          porCorreoSnap.docs.forEach(d => mapaEquipos.set(d.id, d.data()));
-          porNombreSnap.docs.forEach(d => mapaEquipos.set(d.id, d.data()));
+
+          // 1. Consulta por nombre del encargado (regla original)
+          if (nombreEmpleado) {
+              try {
+                  const porNombreSnap = await db.collection("equipos")
+                      .where("encargado", "==", nombreEmpleado)
+                      .get();
+                  porNombreSnap.docs.forEach(d => mapaEquipos.set(d.id, d.data()));
+              } catch (errNombre) {
+                  console.warn("Aviso al consultar por nombre:", errNombre);
+              }
+          }
+
+          // 2. Consulta por correo del encargado (respaldo si cambió de nombre)
+          try {
+              const porCorreoSnap = await db.collection("equipos")
+                  .where("encargadoEmail", "==", correoLimpio)
+                  .get();
+              porCorreoSnap.docs.forEach(d => mapaEquipos.set(d.id, d.data()));
+          } catch (errCorreo) {
+              console.warn("Aviso al consultar por correo:", errCorreo);
+          }
 
           selectEquipo.innerHTML = '<option value="">-- Seleccione un Equipo de su Almacén --</option>';
 
@@ -423,10 +436,10 @@ function cargarEquiposDelUsuarioLogueado(emailUsuario) {
           });
       }).catch((err) => {
           console.error("Error al cargar selector de equipos:", err);
-          selectEquipo.innerHTML = '<option value="">Error de sincronización</option>';
+          selectEquipo.innerHTML = '<option value="">Error: ' + err.message + '</option>';
       });
 }
-    
+
 
 document.getElementById("ticketTipo").addEventListener("change", (e) => {
     const option = e.target.options[e.target.selectedIndex];
