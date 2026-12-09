@@ -222,6 +222,7 @@
         <div class="form-container">
             <!-- REQUERIMIENTO CUMPLIDO: Título dinámico para cambiar entre Agregar y Modificar -->
             <div class="form-header" id="tituloFormUsuario">Agregar encargado</div>
+
             <form id="formRegistroUsuario">
                 <div class="form-grid">
                     <div class="form-group">
@@ -245,18 +246,17 @@
                         <input type="text" id="userTelefono" placeholder="Ej: 7711234567" required>
                     </div>
                     <div class="form-group">
-                        <div class="form-group">
-                            <label>Dirección</label>
-                            <select id="userArea" required>
-                                <option value="">Cargando direcciones...</option>
-                            </select>
-                        </div>
-                        <div class="form-group">
-                            <label>Área</label>
-                            <select id="userDepartamento" required disabled>
-                                <option value="">Selecciona primero una dirección...</option>
-                            </select>
-                        </div>                        
+                        <label>Dirección</label>
+                        <select id="userArea" required>
+                            <option value="">Cargando direcciones...</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Área</label>
+                        <select id="userDepartamento" required disabled>
+                            <option value="">Selecciona primero una dirección...</option>
+                        </select>
+                    </div>
                     <div class="form-group">
                         <label>Usuario (Correo de acceso):</label>
                         <input type="text" id="userEmail" placeholder="ejemplo@calnali.gob.mx" required>
@@ -274,7 +274,7 @@
                     <button type="submit" id="btnGuardarUsuario" class="btn-footer btn-save">✓ Guardar</button>
                     <button type="button" id="btnCancelarModal" class="btn-footer btn-cancel">✕ Cancelar</button>
                 </div>
-            </form>
+            </form>        
         </div>
     </div>
         
