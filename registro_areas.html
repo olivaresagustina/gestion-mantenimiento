@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Áreas y Departamentos - Juntos Rescatando Calnali</title>
+    <title>Áreas y Direcciones - Juntos Rescatando Calnali</title>
     <!-- Vinculamos tus estilos unificados del menú -->
     <link rel="stylesheet" href="styles_menu.css">
     <style>
@@ -167,7 +167,7 @@
                     <ul class="sub-menu">
                         <li><a href="registro_equipo.html" style="color:inherit; text-decoration:none;">• Registro del equipo de cómputo</a></li>
                         <li><a href="registro_usuarios.html" style="color:inherit; text-decoration:none;">• Registro de Usuarios encargados</a></li>
-                        <li class="active-sub">• Registro de Áreas y Departamentos</li>
+                        <li class="active-sub">• Registro de Áreas y Direcciones</li>
                     </ul>
                 </div>
 
@@ -207,21 +207,21 @@
                 </div>
             </header>
 
-            <h1 class="page-title">Áreas y Departamentos</h1>
+            <h1 class="page-title">Áreas y Direcciones</h1>
             <div class="table-container">
                 <div class="table-header-actions">
-                    <div>Lista de áreas y departamentos de la empresa</div>
+                    <div>Lista de direcciones y áreas del Ayuntamiento</div>
                     <button class="btn-round" id="btnAbrirModal">+</button>
                 </div>
                 <table class="main-table">
                     <thead>
                         <tr>
                             <th style="width: 10%;">ID</th>
+                            <th style="width: 40%;">Dirección</th>
                             <th style="width: 40%;">Área</th>
-                            <th style="width: 40%;">Departamento</th>
                             <th style="width: 10%;">Botones</th>
                         </tr>
-                    </thead>
+                    </thead>            
                     <tbody id="tablaAreasCuerpo">
                         <!-- Los datos de Firestore se inyectarán aquí -->
                     </tbody>
@@ -232,20 +232,20 @@
     <!-- VENTANA MODAL FLOTANTE -->
     <div class="modal-overlay" id="modalAreas">
         <div class="form-container">
-            <div class="form-header" id="modalTitulo">Agregar Área o Departamento</div>
+            <div class="form-header" id="modalTitulo">Agregar Dirección o Área</div>
             <form id="formRegistroAreas">
                 <input type="hidden" id="editDocId">
-                
                 <div class="form-body">
                     <div class="form-group">
-                        <label>Nombre del Área:</label>
-                        <input type="text" id="inputArea" placeholder="Ej: Gestión Integral" required>
+                        <label>Nombre de la Dirección:</label>
+                        <input type="text" id="inputArea" placeholder="Ej: Dirección de Gestión de Riesgo" required>
                     </div>
                     <div class="form-group">
-                        <label>Nombre del Departamento:</label>
-                        <input type="text" id="inputDepartamento" placeholder="Ej: Dirección de Gestión de Riesgo" required>
+                        <label>Nombre del Área:</label>
+                        <input type="text" id="inputDepartamento" placeholder="Ej: Protección Civil" required>
                     </div>
                 </div>
+            
                 <div class="row-buttons">
                     <button type="submit" class="btn-footer btn-save">✓ Guardar</button>
                     <button type="button" id="btnCancelarModal" class="btn-footer btn-cancel">✕ Cancelar</button>

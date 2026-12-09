@@ -149,8 +149,8 @@ function poblarFiltros() {
     llenar("filtroAnio", "anio", "Todos los años", true);
     llenar("filtroMes", "mes", "Todos los meses");
     llenar("filtroTipoEquipo", "tipoEquipo", "Todos los tipos");
-    llenar("filtroArea", "area", "Todas las áreas");
-    llenar("filtroDepartamento", "departamento", "Todos los departamentos");
+    llenar("filtroArea", "area", "Todas las direcciones");
+    llenar("filtroDepartamento", "departamento", "Todas las áreas");    
     llenar("filtroEncargado", "encargado", "Todos los encargados");
     llenar("filtroTecnico", "tecnico", "Todos los técnicos");
     llenar("filtroTipoMant", "tipoMantenimiento", "Todos los mantenimientos");
@@ -205,11 +205,12 @@ document.getElementById("btnExportarExcel").addEventListener("click", () => {
                             H. AYUNTAMIENTO DE CALNALI 2024-2027 - HISTORIAL DE MANTENIMIENTO
                         </th>
                     </tr>
-                    <tr style="background-color: #bc955c; color: #ffffff; font-weight: bold;">
-                        <th>Mes</th><th>ID Equipo</th><th>Tipo de Equipo</th><th>Status Ticket</th>
-                        <th>Área</th><th>Departamento</th><th>Encargado del Equipo</th><th>Técnico en Atención</th>
-                        <th>Tipo de Mantenimiento</th><th>Problema</th><th>Fecha de Entrada</th><th>Fecha de Salida</th>
-                    </tr>
+
+                   <tr style="background-color: #bc955c; color: #ffffff; font-weight: bold;">
+                   <th>Mes</th><th>ID Equipo</th><th>Tipo de Equipo</th><th>Status Ticket</th>
+                   <th>Dirección</th><th>Área</th><th>Encargado del Equipo</th><th>Técnico en Atención</th>
+                   <th>Tipo de Mantenimiento</th><th>Problema</th><th>Fecha de Entrada</th><th>Fecha de Salida</th>
+                   </tr>
                 </thead>
                 <tbody>
     `;

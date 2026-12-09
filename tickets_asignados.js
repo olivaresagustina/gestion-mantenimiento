@@ -58,7 +58,7 @@ function cargarTicketsAsignadosGlobales() {
       .onSnapshot(async (snapshot) => {
 
           if (snapshot.empty) {
-              tbody.innerHTML = `<tr><td colspan="10" style="text-align: center; color: #777; padding: 20px;">No hay ningún ticket con status 'Asignado' en el Ayuntamiento actualmente.</td></tr>`;
+              tbody.innerHTML = `<tr><td colspan="11" style="text-align: center; color: #777; padding: 20px;">No hay ningún ticket con status 'Asignado' en el Ayuntamiento actualmente.</td></tr>`;
               return;
           }
 
@@ -68,17 +68,21 @@ function cargarTicketsAsignadosGlobales() {
           encargadosSnap.forEach(doc => {
               const d = doc.data();
               if (d.usuarioEmail) {
-                  mapaEncargados[d.usuarioEmail.trim().toLowerCase()] = d.nombreCompleto || "Sin Nombre";
+                  mapaEncargados[d.usuarioEmail.trim().toLowerCase()] = {
+                      nombre: d.nombreCompleto || "Sin Nombre",
+                      direccion: d.area || "General",
+                      area: d.departamento || "General"
+                  };
               }
           });
+          
 
           // Mapeamos los documentos en un arreglo de promesas para revisar los chats en segundo plano
           const promesasTickets = snapshot.docs.map(async (doc) => {
               const data = doc.data();
               const ticketId = doc.id;
               const correoKey = (data.usuarioEmail || "").trim().toLowerCase();
-              const nombreSolicitante = mapaEncargados[correoKey] || "Desconocido";
-
+              const infoSol = mapaEncargados[correoKey] || { nombre: "Desconocido", direccion: "General", area: "General" };
               const chatSnapshot = await db.collection("tickets")
                                              .doc(ticketId)
                                              .collection("chat")
@@ -97,9 +101,11 @@ function cargarTicketsAsignadosGlobales() {
 
               return {
                   ticketId: ticketId,
-                  encargado: nombreSolicitante,
+                  encargado: infoSol.nombre,
+                  direccion: data.area || infoSol.direccion,
+                  departamento: data.departamento || infoSol.area,
+
                   hasNewAnswer: tieneRespuestaUsuario,
-                  departamento: data.departamento || "General",
                   tecnico: data.tecnicoAsignado || "No Asignado",
                   tipoMantenimiento: data.tipoMantenimiento || "No Especificado",
                   tiempoEstimado: data.tiempoEstimadoDias || "0",
@@ -119,7 +125,7 @@ function cargarTicketsAsignadosGlobales() {
 
       }, (error) => {
           console.error("Error en sincronía global de asignaciones:", error);
-          tbody.innerHTML = `<tr><td colspan="10" style="text-align: center; color: #dc4c64; padding: 20px;">Error de sincronización con el servidor de base de datos.</td></tr>`;
+          tbody.innerHTML = `<tr><td colspan="11" style="text-align: center; color: #dc4c64; padding: 20px;">Error de sincronización con el servidor de base de datos.</td></tr>`;
       });
 }
 // --- 4. RENDERIZADO DINÁMICO DE 10 COLUMNAS CON IDENTIFICACIÓN DE PRIVILEGIOS ---
@@ -157,6 +163,7 @@ function inyectarTicketsEnTabla(listaRegistros) {
         tr.innerHTML = `
             <td><strong>${index++}</strong></td>
             <td>${reg.encargado}</td>
+            <td>${reg.direccion || "General"}</td>
             <td>${reg.departamento}</td>
             <td>${reg.tecnico}</td>
             <td>${reg.tipoMantenimiento}</td>
@@ -218,7 +225,7 @@ function activarSalaChatInterna(ticket) {
     document.getElementById('chatTicketDocId').value = ticket.ticketId;
     
     document.getElementById('chatTicketResumen').innerHTML = `
-        <strong>Solicitante:</strong> ${ticket.encargado} (${ticket.departamento}) <br>
+    <strong>Solicitante:</strong> ${ticket.encargado} (${ticket.direccion || "General"} / ${ticket.departamento}) <br>
         <strong>Equipo afectado:</strong> ${ticket.tipo} ${ticket.marca} ${ticket.modelo} <br>
         <strong>Falla reportada:</strong> "${ticket.problema}"
     `;
@@ -307,10 +314,12 @@ if (inputBuscar) {
 
         const filtrados = registrosAsignados.filter(reg => {
             return reg.encargado.toLowerCase().includes(texto) ||
+                   (reg.direccion || "").toLowerCase().includes(texto) ||
                    reg.departamento.toLowerCase().includes(texto) ||
                    reg.tecnico.toLowerCase().includes(texto) ||
                    reg.problema.toLowerCase().includes(texto);
         });
+        
 
         inyectarTicketsEnTabla(filtrados);
     });
@@ -388,7 +397,7 @@ function evaluarAlertasVencimiento(listaTickets) {
                 id: t.ticketId,
                 equipo: `${t.tipo || 'Equipo'} ${t.marca || ''}`.trim(),
                 tecnico: t.tecnico || 'Sin técnico',
-                depto: t.departamento || 'General',
+                depto: `${t.direccion || "General"} / ${t.departamento || "General"}`,
                 fecha: t.fechaSalida,
                 dias: dias
             });

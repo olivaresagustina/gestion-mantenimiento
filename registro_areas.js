@@ -23,7 +23,7 @@ const editDocId = document.getElementById('editDocId');
 
 // 3. Manejo y Control de la Ventana Modal
 document.getElementById('btnAbrirModal').addEventListener('click', () => {
-    modalTitulo.innerText = "Agregar Área o Departamento";
+    modalTitulo.innerText = "Agregar Dirección o Área";
     editDocId.value = ""; 
     modal.style.display = 'flex';
 });
@@ -122,7 +122,7 @@ function cargarAreasYDepartamentos() {
 
 // 6. Nueva función para cargar los datos en el modal antes de editar
 window.prepararEdicion = function(id, area, departamento) {
-    modalTitulo.innerText = "Modificar Área o Departamento";
+    modalTitulo.innerText = "Modificar Dirección o Área";
     editDocId.value = id; 
     
     document.getElementById('inputArea').value = area;

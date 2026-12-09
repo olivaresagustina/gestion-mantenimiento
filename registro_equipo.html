@@ -175,7 +175,7 @@
                     <ul class="sub-menu">
                         <li class="active-sub">• Registro del equipo de cómputo</li>
                         <li><a href="registro_usuarios.html" style="color: inherit; text-decoration: none;">• Registro de Usuarios encargados</a></li>
-                        <li><a href="registro_areas.html" style="color:inherit; text-decoration:none;">• Registro de Áreas y Departamentos</a></li>
+                        <li><a href="registro_areas.html" style="color:inherit; text-decoration:none;">• Registro de Áreas y Direcciones</a></li>
                     </ul>
                 </div>
 
@@ -242,8 +242,8 @@
                             <th>Figura</th>
                             <th>Comentarios</th>
                             <th>Condición</th>
-                            <th>Área</th>
-                            <th>Departamento</th>
+                            <th>Dirección</th>
+                            <th>Área/th>
                             <th>Encargado</th>
                             <th>Botones</th>
                         </tr>
@@ -304,20 +304,21 @@
                     <option value="Mantenimiento" selected>Mantenimiento</option>
                 </select>
 
-                <label>Área</label>
+                <label>Dirección</label>
                 <select id="equipoArea" required>
-                    <option value="">Cargando áreas...</option>
+                    <option value="">Cargando direcciones...</option>
                 </select>
-
-                <label>Departamento</label>
+                
+                <label>Área</label>
                 <select id="equipoDepartamento" required disabled>
-                    <option value="">Selecciona primero un área...</option>
+                    <option value="">Selecciona primero una dirección...</option>
                 </select>
-
+                
                 <label>Encargado</label>
                 <select id="equipoEncargado" required disabled>
-                    <option value="">Selecciona primero un departamento...</option>
+                    <option value="">Selecciona primero un área...</option>
                 </select>
+                
 
                 <div class="row-buttons">
                     <button type="button" id="btnGuardarEquipo" class="btn-form btn-save">Guardar Registro</button>
@@ -603,7 +604,10 @@
                     (eq.marca || "").toLowerCase().includes(texto) ||
                     (eq.modelo || "").toLowerCase().includes(texto) ||
                     (eq.serie || "").toLowerCase().includes(texto) ||
-                    (eq.encargado || "").toLowerCase().includes(texto)
+                    (eq.encargado || "").toLowerCase().includes(texto) ||
+                    (eq.area || "").toLowerCase().includes(texto) ||
+                    (eq.departamento || "").toLowerCase().includes(texto)
+
                 );
 
                 if (filtrados.length === 0) {
@@ -653,7 +657,7 @@
                     if (data.area) areasUnicas.add(data.area.trim());
                 });
 
-                selectArea.innerHTML = '<option value="">-- Seleccione Área --</option>';
+                selectArea.innerHTML = '<option value="">-- Seleccione Dirección --</option>';
                 areasUnicas.forEach((area) => {
                     selectArea.innerHTML += `<option value="${area}">${area}</option>`;
                 });
@@ -667,19 +671,19 @@
             return new Promise((resolve) => {
                 const selectDepto = document.getElementById("equipoDepartamento");
                 const selectEncargado = document.getElementById("equipoEncargado");
+                selectDepto.innerHTML = '<option value="">Selecciona primero una dirección...</option>';
 
-                selectDepto.innerHTML = '<option value="">Selecciona primero un área...</option>';
                 selectDepto.disabled = true;
-                selectEncargado.innerHTML = '<option value="">Selecciona primero un departamento...</option>';
+                selectEncargado.innerHTML = '<option value="">Selecciona primero un área...</option>';
                 selectEncargado.disabled = true;
 
                 if (!areaSeleccionada) return resolve();
 
                 const deptosFiltrados = listaGlobalAreasDeptos.filter(item => item.area && item.area.trim() === areaSeleccionada);
-                selectDepto.innerHTML = '<option value="">-- Seleccione Departamento --</option>';
+                selectDepto.innerHTML = '<option value="">-- Seleccione Área --</option>';
 
                 if (deptosFiltrados.length === 0) {
-                    selectDepto.innerHTML = '<option value="">Sin departamentos asignados</option>';
+                    selectDepto.innerHTML = '<option value="">Sin áreas asignadas</option>';
                 } else {
                     deptosFiltrados.forEach((item) => {
                         if (item.departamento) {

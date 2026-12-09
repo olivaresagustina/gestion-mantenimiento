@@ -91,7 +91,7 @@ function cargarPeticionesGlobales() {
      .onSnapshot(async (ticketsSnapshot) => {
 
         if (ticketsSnapshot.empty) {
-            tbody.innerHTML = `<tr><td colspan="6" style="text-align: center; color: #777; padding: 20px;">No hay ningún ticket levantado en el sistema actualmente.</td></tr>`;
+            tbody.innerHTML = `<tr><td colspan="7" style="text-align: center; color: #777; padding: 20px;">No hay ningún ticket levantado en el sistema actualmente.</td></tr>`;
             return;
         }
 
@@ -107,6 +107,7 @@ function cargarPeticionesGlobales() {
                 if (d.usuarioEmail) {
                     mapaEncargados[d.usuarioEmail.trim().toLowerCase()] = {
                         nombre: d.nombreCompleto || "Sin Nombre",
+                        direccion: d.area || "General",
                         departamento: d.departamento || "General"
                     };
                 }
@@ -123,7 +124,8 @@ function cargarPeticionesGlobales() {
                 registrosGlobales.push({
                     ticketId: ticketId,
                     encargado: infoEncargado.nombre,
-                    departamento: infoEncargado.departamento,
+                    direccion: ticketData.area || infoEncargado.direccion,
+                    departamento: ticketData.departamento || infoEncargado.departamento,
                     problema: ticketData.detalle || "Sin descripción de falla",
                     fechaEntrada: ticketData.fechaPeticion || "S/F",
                     status: ticketData.status || "Abierto", 
@@ -142,13 +144,13 @@ function cargarPeticionesGlobales() {
 
         } catch (err) {
             console.error("Error crítico al procesar el mapa relacional en el cliente:", err);
-            tbody.innerHTML = `<tr><td colspan="6" style="text-align: center; color: #dc4c64; padding: 20px;">Error al procesar los datos estructurados.</td></tr>`;
+            tbody.innerHTML = `<tr><td colspan="7" style="text-align: center; color: #dc4c64; padding: 20px;">Error al procesar los datos estructurados.</td></tr>`;
         }
 
     }, (error) => {
         console.error("Falla en la consulta sincrónica del servidor de Firebase:", error);
         if (tbody) {
-            tbody.innerHTML = `<tr><td colspan="6" style="text-align: center; color: #dc4c64; padding: 20px;">Error de privilegios al enlazar los datos globales.</td></tr>`;
+            tbody.innerHTML = `<tr><td colspan="7" style="text-align: center; color: #dc4c64; padding: 20px;">Error de privilegios al enlazar los datos globales.</td></tr>`;
         }
     });
 }
@@ -173,6 +175,7 @@ function inyectarPeticionesEnTabla(listaRegistros) {
         tr.innerHTML = `
             <td><strong>${index++}</strong></td>
             <td>${reg.encargado}</td>
+            <td>${reg.direccion}</td>
             <td>${reg.departamento}</td>
             <td>${reg.problema}</td>
             <td>${reg.fechaEntrada}</td>
@@ -198,6 +201,8 @@ function inyectarPeticionesEnTabla(listaRegistros) {
 function mostrarPanelModificaciones(registro) {
     document.getElementById('panelTicketDocId').value = registro.ticketId;
     document.getElementById('panelEncargado').value = registro.encargado;
+    document.getElementById('panelDireccion').value = registro.direccion || "";
+
     document.getElementById('panelDepartamento').value = registro.departamento;
     document.getElementById('panelProblema').value = registro.problema;
 
@@ -293,7 +298,9 @@ if (inputBuscar) {
 
         const registrosFiltrados = registrosGlobales.filter((reg) => {
             return reg.encargado.toLowerCase().includes(textoBusqueda) ||
+                   
                    reg.departamento.toLowerCase().includes(textoBusqueda) ||
+                   (reg.direccion || "").toLowerCase().includes(textoBusqueda) ||
                    reg.tecnico.toLowerCase().includes(textoBusqueda) ||
                    reg.problema.toLowerCase().includes(textoBusqueda);
         });

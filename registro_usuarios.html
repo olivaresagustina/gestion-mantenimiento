@@ -146,7 +146,7 @@
                     <ul class="sub-menu">
                         <li><a href="registro_equipo.html" style="color:inherit; text-decoration:none;">• Registro del equipo de cómputo</a></li>
                         <li class="active-sub">• Registro de Usuarios encargados</li>
-                        <li><a href="registro_areas.html" style="color:inherit; text-decoration:none;">• Registro de Áreas y Departamentos</a></li>
+                        <li><a href="registro_areas.html" style="color:inherit; text-decoration:none;">• Registro de Áreas y Direcciones</a></li>
                     </ul>
                 </div>                
                 <div class="nav-item" onclick="window.location.href='ticket.html'">📊 MANTENIMIENTO</div>
@@ -168,7 +168,8 @@
             <header class="top-bar" style="margin-bottom: 25px;">
                 <div class="search-box" style="background: #f1ebd9; padding: 8px 15px; border-radius: 8px; display: flex; align-items: center; gap: 10px; width: 350px;">
                     <span class="search-icon">🔍</span>
-                    <input type="text" id="inputBuscarUsuario" placeholder="Buscar usuario por nombre, rol, área..." style="background: transparent; border: none; outline: none; width: 100%; font-size: 13px;">
+                    <input type="text" id="inputBuscarUsuario" placeholder="Buscar usuario por nombre, rol, dirección, área..."
+                    style="background: transparent; border: none; outline: none; width: 100%; font-size: 13px;">
                 </div>
                     <!-- NUEVO MENÚ DESPLEGABLE DE PERFIL -->
     <div class="user-profile-dropdown" id="userProfileDropdown">
@@ -203,9 +204,9 @@
                             <th>Rol</th>
                             <th>Nombre Completo</th>
                             <th>Teléfono</th>
-                            <th>Departamento</th>
+                            <th>Dirección</th>
                             <th>Área</th>
-                            <th>Usuario</th>
+                            <th>Usuario</th>                            
                             <th>Botones</th>
                         </tr>
                     </thead>
@@ -244,17 +245,18 @@
                         <input type="text" id="userTelefono" placeholder="Ej: 7711234567" required>
                     </div>
                     <div class="form-group">
-                        <label>Área</label>
-                        <select id="userArea" required>
-                            <option value="">Cargando áreas...</option>
-                        </select>
-                    </div>
-                    <div class="form-group">
-                        <label>Departamento</label>
-                        <select id="userDepartamento" required disabled>
-                            <option value="">Selecciona primero un área...</option>
-                        </select>
-                    </div>
+                        <div class="form-group">
+                            <label>Dirección</label>
+                            <select id="userArea" required>
+                                <option value="">Cargando direcciones...</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Área</label>
+                            <select id="userDepartamento" required disabled>
+                                <option value="">Selecciona primero una dirección...</option>
+                            </select>
+                        </div>                        
                     <div class="form-group">
                         <label>Usuario (Correo de acceso):</label>
                         <input type="text" id="userEmail" placeholder="ejemplo@calnali.gob.mx" required>
@@ -374,8 +376,8 @@
                     "<td>" + (data.rol || '') + "</td>" +
                     "<td>" + (data.nombreCompleto || '') + "</td>" +
                     "<td>" + (data.telefono || '') + "</td>" +
-                    "<td>" + (data.departamento || '') + "</td>" +
                     "<td>" + (data.area || '') + "</td>" +
+                    "<td>" + (data.departamento || '') + "</td>" +
                     "<td>" + (data.usuarioEmail || '') + "</td>" +
                     "<td>" +
                         "<button class='btn-action-t' style='background-color: #3b71ca; margin-right: 5px;' onclick=\"prepararEdicionUsuario('" + idDoc + "')\">✏️</button>" +
@@ -583,8 +585,8 @@
                     "<td>" + (data.rol || '') + "</td>" +
                     "<td>" + (data.nombreCompleto || '') + "</td>" +
                     "<td>" + (data.telefono || '') + "</td>" +
-                    "<td>" + (data.departamento || '') + "</td>" +
                     "<td>" + (data.area || '') + "</td>" +
+                    "<td>" + (data.departamento || '') + "</td>" +
                     "<td>" + (data.usuarioEmail || '') + "</td>" +
                     "<td>" +
                         "<button class='btn-action-t' style='background-color: #3b71ca; margin-right: 5px;' onclick=\"prepararEdicionUsuario('" + data.id + "')\">✏️</button>" +
@@ -612,7 +614,7 @@
                 if (data.area) areasUnicas.add(data.area.trim());
             });
 
-            selectArea.innerHTML = '<option value="">-- Seleccione Área --</option>';
+            selectArea.innerHTML = '<option value="">-- Seleccione Dirección --</option>';
             areasUnicas.forEach((area) => {
                 selectArea.innerHTML += `<option value="${area}">${area}</option>`;
             });
@@ -627,16 +629,16 @@
             if (!selectDepto) return resolve();
 
             if (!areaSeleccionada) {
-                selectDepto.innerHTML = '<option value="">Selecciona primero un área...</option>';
+                selectDepto.innerHTML = '<option value="">Selecciona primero una dirección...</option>';
                 selectDepto.disabled = true;
                 return resolve();
             }
 
             const deptosFiltrados = listaGlobalAreasDeptos.filter(item => item.area && item.area.trim() === areaSeleccionada);
-            selectDepto.innerHTML = '<option value="">-- Seleccione Departamento --</option>';
+            selectDepto.innerHTML = '<option value="">-- Seleccione Área --</option>';
 
             if (deptosFiltrados.length === 0) {
-                selectDepto.innerHTML = '<option value="">Sin departamentos asignados</option>';
+                selectDepto.innerHTML = '<option value="">Sin áreas asignadas</option>';
             } else {
                 deptosFiltrados.forEach((item) => {
                     if (item.departamento) {

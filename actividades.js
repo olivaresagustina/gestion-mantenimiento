@@ -49,7 +49,7 @@ function escucharActividadesMantenimiento() {
         if (!tbody) return;
 
         if (ticketsSnapshot.empty) {
-            tbody.innerHTML = `<tr><td colspan="10" style="text-align: center; color: #777; padding: 20px;">No se registran actividades concluidas en el sistema.</td></tr>`;
+            tbody.innerHTML = `<tr><td colspan="11" style="text-align: center; color: #777; padding: 20px;">No se registran actividades concluidas en el sistema.</td></tr>`;
             return;
         }
 
@@ -62,11 +62,12 @@ function escucharActividadesMantenimiento() {
                 if (d.usuarioEmail) {
                     mapaEncargados[d.usuarioEmail.trim().toLowerCase()] = {
                         nombre: d.nombreCompleto || "Sin Nombre",
+                        direccion: d.area || "General",
                         departamento: d.departamento || "General"
                     };
                 }
             });
-
+            
             actividadesGlobales = [];
 
             ticketsSnapshot.forEach((docTicket) => {
@@ -74,12 +75,14 @@ function escucharActividadesMantenimiento() {
                 const ticketId = docTicket.id;
                 const correoKey = (ticketData.usuarioEmail || "").trim().toLowerCase();
 
-                const infoEncargado = mapaEncargados[correoKey] || { nombre: "Desconocido", departamento: "General" };
+                const infoEncargado = mapaEncargados[correoKey] || { nombre: "Desconocido", direccion: "General", departamento: "General" };
 
                 actividadesGlobales.push({
                     id: ticketId,
                     encargado: infoEncargado.nombre,
-                    departamento: infoEncargado.departamento,
+                    direccion: ticketData.area || infoEncargado.direccion,
+                    departamento: ticketData.departamento || infoEncargado.departamento,
+                
                     // Mapea de forma exacta 'detalle' de tus formularios levantados
                     problema: ticketData.detalle || "Sin descripción de falla",
                     tecnico: ticketData.tecnicoAsignado || "Sin Técnico",
@@ -100,7 +103,7 @@ function escucharActividadesMantenimiento() {
 
         } catch (err) {
             console.error("Error en mapeo relacional:", err);
-            tbody.innerHTML = `<tr><td colspan="10" style="text-align: center; color: #dc4c64; padding: 20px;">Error al enlazar datos de personal.</td></tr>`;
+            tbody.innerHTML = `<tr><td colspan="11" style="text-align: center; color: #dc4c64; padding: 20px;">Error al enlazar datos de personal.</td></tr>`;
         }
     });
 }
@@ -116,10 +119,11 @@ function renderizarTablaConLimite() {
     datosPaginados.forEach((reg) => {
         const tr = document.createElement("tr");
         tr.innerHTML = `
-            <td><strong>${index++}</strong></td>
-            <td>${reg.encargado}</td>
-            <td>${reg.departamento}</td>
-            <td>${reg.tecnico}</td>
+        <td><strong>${index++}</strong></td>
+        <td>${reg.encargado}</td>
+        <td>${reg.direccion || "General"}</td>
+        <td>${reg.departamento}</td>
+        <td>${reg.tecnico}</td>    
             <td>${reg.tipoMantenimiento}</td>
             <td><span style="font-weight: bold; color: #5c1424;">${reg.tiempoEstimado}</span></td>
             <td>${reg.problema}</td>
@@ -160,7 +164,7 @@ window.mostrarDesgloseActividad = async function(ticketId) {
     document.getElementById("detEquipoSerial").innerText = reg.ticketSerie || "S/N";
     document.getElementById("detEquipoMarca").innerText = reg.ticketMarca || "S/M";
     document.getElementById("detEquipoModelo").innerText = reg.ticketModelo || "S/M";
-    document.getElementById("detEquipoArea").innerText = "General";
+    document.getElementById("detEquipoArea").innerText = reg.direccion || "General";
     document.getElementById("detEquipoDepto").innerText = reg.departamento;
 
     // C. REQUERIMIENTO CUMPLIDO: Inyección de la celda de la falla en el cuadro de "Descripción del problema"
@@ -239,13 +243,14 @@ if (inputBuscarActividad) {
 
         const filtradas = actividadesGlobales.filter((act) => {
             return act.encargado.toLowerCase().includes(texto) ||
+                   (act.direccion || "").toLowerCase().includes(texto) ||
                    act.tecnico.toLowerCase().includes(texto) ||
                    act.departamento.toLowerCase().includes(texto) ||
                    act.problema.toLowerCase().includes(texto);
         });
 
         if (filtradas.length === 0) {
-            tbody.innerHTML = `<tr><td colspan="10" style="text-align: center; color: #dc4c64; padding: 15px;">No se encontraron actividades de mantenimiento coincidentes.</td></tr>`;
+            tbody.innerHTML = `<tr><td colspan="11" style="text-align: center; color: #dc4c64; padding: 15px;">No se encontraron actividades de mantenimiento coincidentes.</td></tr>`;
             return;
         }
 
@@ -256,6 +261,7 @@ if (inputBuscarActividad) {
             tr.innerHTML = `
                 <td><strong>${index++}</strong></td>
                 <td>${reg.encargado}</td>
+                <td>${reg.direccion || "General"}</td>
                 <td>${reg.departamento}</td>
                 <td>${reg.tecnico}</td>
                 <td>${reg.tipoMantenimiento}</td>
@@ -271,8 +277,6 @@ if (inputBuscarActividad) {
         });
     });
 }
-
-
 
 
 // --- 6. INICIALIZACIÓN GENERAL DEL DOM CON EXPULSIÓN DE ROLES INSTITUCIONALES ---

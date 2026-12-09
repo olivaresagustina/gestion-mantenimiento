@@ -85,8 +85,14 @@ form.addEventListener('submit', async (e) => {
     }
 
     try {
+        const selectTipo = document.getElementById('ticketTipo');
+        const opcionEquipo = selectTipo.options[selectTipo.selectedIndex];
+        const area = opcionEquipo ? (opcionEquipo.getAttribute('data-area') || '') : '';
+        const departamento = opcionEquipo ? (opcionEquipo.getAttribute('data-departamento') || '') : '';
+
         const datosTicket = {
             tipo, marca, modelo, serie, detalle, condicion, fechaPeticion, urgente,
+            area, departamento,
             usuarioEmail: emailUsuarioLogueado
         };
 
@@ -432,6 +438,9 @@ function cargarEquiposDelUsuarioLogueado(emailUsuario) {
               option.setAttribute('data-marca', datos.marca || '');
               option.setAttribute('data-modelo', datos.modelo || '');
               option.setAttribute('data-serie', datos.serie || '');
+              option.setAttribute('data-area', datos.area || '');
+              option.setAttribute('data-departamento', datos.departamento || '');
+              
               selectEquipo.appendChild(option);
           });
       }).catch((err) => {
