@@ -302,6 +302,11 @@
         }
         const db = firebase.firestore();
         const auth = firebase.auth();
+        const appSecundaria =
+       firebase.apps.find((a) => a.name === "CrearUsuario") ||
+       firebase.initializeApp(firebaseConfig, "CrearUsuario");
+       const authSecundaria = appSecundaria.auth();
+
     </script>
    <script>
     // Variable global oculta para gestionar el ID del usuario en modo Edición
@@ -518,8 +523,10 @@
                 }
 
                 // 1. Alta técnica en la sección de autenticación de Firebase
-                var userCredential = await auth.createUserWithEmailAndPassword(email, pass);
+
+                var userCredential = await authSecundaria.createUserWithEmailAndPassword(email, pass);
                 var uid = userCredential.user.uid;
+                await authSecundaria.signOut();
 
                 // 2. Registro estructurado del perfil en Cloud Firestore
                 await db.collection("usuarios_encargados").doc(uid).set({
