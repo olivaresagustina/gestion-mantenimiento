@@ -201,8 +201,8 @@ function inyectarPeticionesEnTabla(listaRegistros) {
 function mostrarPanelModificaciones(registro) {
     document.getElementById('panelTicketDocId').value = registro.ticketId;
     document.getElementById('panelEncargado').value = registro.encargado;
-    document.getElementById('panelDireccion').value = registro.direccion || "";
-
+    const inputDir = document.getElementById('panelDireccion');
+    if (inputDir) inputDir.value = registro.direccion || "";
     document.getElementById('panelDepartamento').value = registro.departamento;
     document.getElementById('panelProblema').value = registro.problema;
 
